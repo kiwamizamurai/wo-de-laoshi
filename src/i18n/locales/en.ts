@@ -8,6 +8,7 @@ export const en: Dictionary = {
     search: 'Search',
     translate: 'Translate',
     chat: 'Chat',
+    sentences: 'Sentences',
   },
   header: {
     githubAriaLabel: 'View source on GitHub (open source)',
@@ -130,5 +131,23 @@ export const en: Dictionary = {
     noItems: 'No words available for typing practice.',
     resultSummary: (correct, total) => `Nice work! You got ${correct}/${total} correct.`,
     restart: 'Try again',
+  },
+  sentences: {
+    featureLabel: 'Sentence generator',
+    intro: 'Generate Chinese example sentences for any word or grammar point — runs fully on your device, no cloud, works offline once downloaded.',
+    localBadge: (backend) => `On-device: ${backend}`,
+    backendWebgpu: 'WebGPU (Qwen2.5)',
+    backendWasm: 'WASM fallback',
+    modelLabel: 'Model',
+    modelOption: (params, tier) => `${params} (${tier})`,
+    tier: { light: 'light', balanced: 'balanced', quality: 'quality' },
+    downloadNote: (sizeMB) =>
+      `First run downloads the model (~${sizeMB}MB) once — Wi-Fi recommended. After that it's cached and works offline.`,
+    inputPlaceholder: 'Word, phrase or grammar point (e.g. 把, 因为…所以, 虽然)',
+    countLabel: 'Count',
+    generate: 'Generate sentences',
+    generating: 'Generating...',
+    error: 'Generation failed. Please try again.',
+    unsupported: 'Running a local model is not available in this browser.',
   },
 };

@@ -19,6 +19,7 @@ const TAB_SPECS: TabSpec[] = [
   { path: '/grammar', labelKey: 'grammar', icon: '语' },
   { path: '/search', labelKey: 'search', icon: '找' },
   { path: '/translate', labelKey: 'translate', icon: '译' },
+  { path: '/sentences', labelKey: 'sentences', icon: '例' },
   { path: '/chat', labelKey: 'chat', icon: '话' },
 ];
 

@@ -10,6 +10,7 @@ export interface Dictionary {
     search: string;
     translate: string;
     chat: string;
+    sentences: string;
   };
   header: {
     githubAriaLabel: string;
@@ -103,5 +104,22 @@ export interface Dictionary {
     noItems: string;
     resultSummary: (correct: number, total: number) => string;
     restart: string;
+  };
+  sentences: {
+    featureLabel: string;
+    intro: string;
+    localBadge: (backend: string) => string;
+    backendWebgpu: string;
+    backendWasm: string;
+    modelLabel: string;
+    modelOption: (params: string, tier: string) => string;
+    tier: { light: string; balanced: string; quality: string };
+    downloadNote: (sizeMB: number) => string;
+    inputPlaceholder: string;
+    countLabel: string;
+    generate: string;
+    generating: string;
+    error: string;
+    unsupported: string;
   };
 }

@@ -1,11 +1,13 @@
-import { useState } from 'hono/jsx/dom';
+import { useRef, useState } from 'hono/jsx/dom';
 import { AiStateView } from '../../ai/AiStateView';
-import { getPromptAvailability, isPromptApiSupported } from '../../ai/promptApi';
-import { useAiAvailability } from '../../ai/useAiAvailability';
+import { getPreferredModel } from '../../ai/localLlm/modelPreference';
+import type { LlmEngine } from '../../ai/localLlm/types';
 import scenariosData from '../../data/scenarios.json';
 import { pickLocalized } from '../../data/localized';
 import type { ChatScenario } from '../../data/types';
 import { useLocale, useT } from '../../i18n/LocaleContext';
+import type { Locale } from '../../i18n/types';
+import { useLocalLlm } from '../sentences/useLocalLlm';
 import { ChatSessionManager } from './ChatSessionManager';
 import { ChatMessage } from './ChatMessage';
 import { TypingIndicator } from './TypingIndicator';
@@ -39,30 +41,38 @@ export function ChatPage({ scenarioId, onExit }: ChatPageProps) {
 function ChatPageBody({ scenario }: { scenario: ChatScenario }) {
   const t = useT();
   const { locale } = useLocale();
-  const { state, retry } = useAiAvailability(
-    {
-      isSupported: isPromptApiSupported,
-      checkAvailability: getPromptAvailability,
-      createInstance: async (onProgress) => {
-        const manager = new ChatSessionManager();
-        await manager.init(scenario, locale, onProgress);
-        return manager;
-      },
-      disposeInstance: (manager) => manager.dispose(),
-    },
-    [scenario.id, locale],
-  );
+  const { state, retry } = useLocalLlm(getPreferredModel());
 
   return (
     <AiStateView state={state} onRetry={retry} featureLabel={t.chat.featureLabel}>
-      {(manager) => <ChatConversation scenario={scenario} manager={manager} />}
+      {(engine) => <ChatConversation scenario={scenario} engine={engine} locale={locale} />}
     </AiStateView>
   );
 }
 
-function ChatConversation({ scenario, manager }: { scenario: ChatScenario; manager: ChatSessionManager }) {
+function ChatConversation({
+  scenario,
+  engine,
+  locale,
+}: {
+  scenario: ChatScenario;
+  engine: LlmEngine;
+  locale: Locale;
+}) {
   const t = useT();
   const [input, setInput] = useState('');
+
+  // 共有エンジンに紐づく会話マネージャを保持し、シナリオ/言語/モデルが変わったら作り直す
+  const managerRef = useRef<ChatSessionManager | null>(null);
+  if (!managerRef.current) managerRef.current = new ChatSessionManager();
+  const manager = managerRef.current;
+  const keyRef = useRef('');
+  const key = `${scenario.id}|${locale}|${engine.modelId}`;
+  if (keyRef.current !== key) {
+    manager.init(scenario, locale, engine);
+    keyRef.current = key;
+  }
+
   const { turns, sending, reachedLimit, turnCount, maxTurns, sendMessage } = useChatSession(scenario, manager);
 
   function handleSend(): void {

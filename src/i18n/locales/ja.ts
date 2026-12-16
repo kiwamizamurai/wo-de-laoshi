@@ -8,6 +8,7 @@ export const ja: Dictionary = {
     search: '検索',
     translate: '翻訳',
     chat: '会話',
+    sentences: '例文',
   },
   header: {
     githubAriaLabel: 'GitHubでソースコードを見る(オープンソースです)',
@@ -130,5 +131,23 @@ export const ja: Dictionary = {
     noItems: 'タイピング練習できる単語がありません。',
     resultSummary: (correct, total) => `お疲れさまでした! ${correct}/${total} 問正解しました。`,
     restart: 'もう一度',
+  },
+  sentences: {
+    featureLabel: '例文ジェネレーター',
+    intro: '単語・フレーズ・文法ポイントから中国語の例文を生成します。端末内で完結（クラウド不使用）、初回DL後はオフラインでも使えます。',
+    localBadge: (backend) => `端末内で実行: ${backend}`,
+    backendWebgpu: 'WebGPU (Qwen2.5)',
+    backendWasm: 'WASM フォールバック',
+    modelLabel: 'モデル',
+    modelOption: (params, tier) => `${params}（${tier}）`,
+    tier: { light: '軽量', balanced: 'バランス', quality: '高品質' },
+    downloadNote: (sizeMB) =>
+      `初回のみモデルを約${sizeMB}MBダウンロードします（Wi-Fi推奨）。以降はキャッシュされ、オフラインでも利用できます。`,
+    inputPlaceholder: '単語・フレーズ・文法ポイント（例: 把 / 因为…所以 / 虽然）',
+    countLabel: '例文数',
+    generate: '例文を作る',
+    generating: '生成中…',
+    error: '生成に失敗しました。もう一度お試しください。',
+    unsupported: 'このブラウザではローカルモデルを実行できません。',
   },
 };

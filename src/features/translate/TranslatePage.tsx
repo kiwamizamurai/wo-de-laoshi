@@ -1,17 +1,18 @@
 import { useState } from 'hono/jsx/dom';
 import { AiStateView } from '../../ai/AiStateView';
 import { createLanguageDetector, detectLanguage, isLanguageDetectorApiSupported } from '../../ai/languageDetectorApi';
-import { isPromptApiSupported } from '../../ai/promptApi';
 import { createSummarizer, isSummarizerApiSupported, summarizeText } from '../../ai/summarizerApi';
-import { translateText } from '../../ai/translatorApi';
+import { getPreferredModel } from '../../ai/localLlm/modelPreference';
+import { llmTranslate } from '../../ai/localLlm/tasks';
+import type { LlmEngine } from '../../ai/localLlm/types';
+import { toPinyin } from '../../lib/pinyin';
 import { CopyButton } from '../../components/CopyButton';
 import { SpeakButton } from '../../components/SpeakButton';
 import { useT } from '../../i18n/LocaleContext';
+import { useLocalLlm } from '../sentences/useLocalLlm';
 import { LanguagePicker } from './LanguagePicker';
 import { PinyinLine } from './PinyinLine';
-import { fetchPinyin } from './pinyinAnnotator';
 import { SummaryPanel } from './SummaryPanel';
-import { useTranslatorSession } from './useTranslatorSession';
 
 const SPEECH_LANG: Record<string, string> = { zh: 'zh-CN', ja: 'ja-JP' };
 
@@ -45,7 +46,7 @@ export function TranslatePage() {
   const [pinyin, setPinyin] = useState<PinyinState>({ status: 'idle' });
   const [detectedLabel, setDetectedLabel] = useState<string | null>(null);
 
-  const { state, retry } = useTranslatorSession(sourceLanguage, targetLanguage);
+  const { state, retry } = useLocalLlm(getPreferredModel());
 
   function swapLanguages(): void {
     setSourceLanguage(targetLanguage);
@@ -75,13 +76,13 @@ export function TranslatePage() {
     }
   }
 
-  async function handleTranslate(translator: any): Promise<void> {
+  async function handleTranslate(engine: LlmEngine): Promise<void> {
     if (!inputText.trim()) return;
     setTranslation({ status: 'translating' });
     setSummary({ status: 'idle' });
     setPinyin({ status: 'idle' });
     try {
-      const result = await translateText(translator, inputText);
+      const result = await llmTranslate(engine, inputText, sourceLanguage, targetLanguage);
       setTranslation({ status: 'done', text: result });
       if (result.length >= SUMMARY_THRESHOLD && isSummarizerApiSupported()) {
         setSummary({ status: 'summarizing' });
@@ -93,14 +94,8 @@ export function TranslatePage() {
           setSummary({ status: 'error' });
         }
       }
-      if (targetLanguage === 'zh' && isPromptApiSupported() && result.trim()) {
-        setPinyin({ status: 'loading' });
-        try {
-          const pinyinText = await fetchPinyin(result);
-          setPinyin({ status: 'done', text: pinyinText });
-        } catch {
-          setPinyin({ status: 'error' });
-        }
+      if (targetLanguage === 'zh' && result.trim()) {
+        setPinyin({ status: 'done', text: toPinyin(result) });
       }
     } catch {
       setTranslation({ status: 'error' });
@@ -139,11 +134,11 @@ export function TranslatePage() {
       ) : null}
 
       <AiStateView state={state} onRetry={retry} featureLabel={t.translate.featureLabel}>
-        {(translator) => (
+        {(engine) => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <button
               className="btn btn-primary"
-              onClick={() => handleTranslate(translator)}
+              onClick={() => handleTranslate(engine)}
               disabled={translation.status === 'translating' || !inputText.trim()}
             >
               {translation.status === 'translating' ? t.translate.translating : t.translate.translateAction}

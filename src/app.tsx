@@ -4,6 +4,7 @@ import { HomePage } from './features/home/HomePage';
 import { FlashcardsPage } from './features/flashcards/FlashcardsPage';
 import { GrammarPage } from './features/grammar/GrammarPage';
 import { TranslatePage } from './features/translate/TranslatePage';
+import { SentencesPage } from './features/sentences/SentencesPage';
 import { ScenarioSelect } from './features/chat/ScenarioSelect';
 import { ChatPage } from './features/chat/ChatPage';
 import { SearchPage } from './features/search/SearchPage';
@@ -18,6 +19,8 @@ export function App() {
     content = <GrammarPage />;
   } else if (path.startsWith('/translate')) {
     content = <TranslatePage />;
+  } else if (path.startsWith('/sentences')) {
+    content = <SentencesPage />;
   } else if (path.startsWith('/search')) {
     content = <SearchPage onSelectScenario={(id) => navigate(`/chat/${id}`)} />;
   } else if (path.startsWith('/chat/')) {

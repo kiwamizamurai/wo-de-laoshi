@@ -9,6 +9,17 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // 重いローカルLLMランタイムは独立チャンクにして、必要になるまで読み込まない
+        manualChunks(id) {
+          if (id.includes('@mlc-ai/web-llm')) return 'llm-webllm';
+          if (id.includes('@wllama/wllama')) return 'llm-wllama';
+        },
+      },
+    },
+  },
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
@@ -33,7 +44,21 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        // ローカルLLMの大型チャンク/wasmはプリキャッシュせず、初回利用時に取得する
+        globIgnores: ['**/llm-webllm-*.js', '**/llm-wllama-*.js', '**/*.wasm'],
         cleanupOutdatedCaches: true,
+        runtimeCaching: [
+          {
+            // 一度読み込んだLLMランタイム資産はキャッシュしてオフラインでも再利用できるようにする
+            urlPattern: ({ url }) => /\/assets\/(llm-webllm|llm-wllama).*\.js$|\.wasm$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'local-llm-runtime',
+              expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],

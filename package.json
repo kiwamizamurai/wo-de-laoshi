@@ -11,7 +11,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.89",
+    "@wllama/wllama": "^4.1.0",
     "hono": "^4.13.0",
+    "pinyin-pro": "^3.29.5",
     "simple-keyboard": "^3.8.187"
   },
   "devDependencies": {

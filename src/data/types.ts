@@ -72,6 +72,8 @@ export interface ChatScenario {
   title: Localized;
   description: Localized;
   hskLevel: 1 | 2 | 3;
+  /** ロールプレイ用の役割・場面（簡体字中国語）。小型モデルは中国語の指示の方が追従が良いため、LLM にはこれを渡す。 */
+  role: string;
   systemPrompt: Localized;
   starterMessage: Localized;
   suggestedPhraseIds: string[];
